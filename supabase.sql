@@ -25,6 +25,18 @@ alter table public.pitches add column if not exists trato text;
 alter table public.pitches add column if not exists oferta text;
 alter table public.pitches add column if not exists respuesta_profe text;
 
+-- Columnas de un esquema anterior que la app ya no envía: si existen, que sean opcionales.
+do $$
+declare c text;
+begin
+  foreach c in array array['pide_monto','pide_pct','tiburones'] loop
+    if exists (select 1 from information_schema.columns
+               where table_schema = 'public' and table_name = 'pitches' and column_name = c) then
+      execute format('alter table public.pitches alter column %I drop not null', c);
+    end if;
+  end loop;
+end $$;
+
 create index if not exists pitches_ranking_idx on public.pitches (puntaje desc, created_at asc);
 
 -- RLS abierto: cualquiera puede leer e insertar, nadie puede editar ni borrar.

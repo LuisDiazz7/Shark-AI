@@ -207,7 +207,7 @@ export default function Tanque() {
     });
     setCargando(false);
     if (err) {
-      console.error(err);
+      console.error("[ranking] Error de Supabase al guardar:", err.message, "| details:", err.details, "| hint:", err.hint, "| code:", err.code);
       setError("No se pudo guardar en el ranking. Intenta de nuevo.");
     } else {
       setGuardado(true);
