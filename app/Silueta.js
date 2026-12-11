@@ -20,7 +20,7 @@ export default function Silueta({ entrar = true }) {
       }`}
       aria-hidden="true"
     >
-      <svg viewBox="0 0 80 180" xmlns="http://www.w3.org/2000/svg">
+      <svg viewBox="0 0 80 180" width="80" height="180" xmlns="http://www.w3.org/2000/svg">
         <g fill="#0b0b12">
           <circle cx="40" cy="20" r="15" />
           <rect x="35" y="32" width="10" height="10" />

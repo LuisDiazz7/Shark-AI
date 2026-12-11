@@ -18,7 +18,7 @@ const BURBUJAS = Array.from({ length: 22 }, (_, i) => ({
 
 function Tiburon() {
   return (
-    <svg viewBox="0 0 200 80" xmlns="http://www.w3.org/2000/svg">
+    <svg viewBox="0 0 200 80" width="180" height="72" xmlns="http://www.w3.org/2000/svg">
       <path d="M18 42 L0 14 L10 42 L0 70 Z" fill="#4b6680" />
       <path d="M92 27 L106 0 L122 28 Z" fill="#4b6680" />
       <path d="M10 42 Q60 18 130 26 Q172 30 194 44 Q168 56 130 58 Q70 62 10 42 Z" fill="#5d7a94" />

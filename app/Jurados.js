@@ -7,6 +7,8 @@ function Lienzo({ children, titulo, className }) {
   return (
     <svg
       viewBox="0 0 160 170"
+      width="160"
+      height="170"
       className={className}
       role="img"
       aria-label={titulo}
