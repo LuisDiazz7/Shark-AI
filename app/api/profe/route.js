@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { pedirJSON } from "@/lib/ia";
 import { JURADO_POR_ID } from "@/lib/jurados";
 import { datosPitch, describirPitch, texto, nota, decision } from "@/lib/validar";
+import { respaldoProfe } from "@/lib/respaldo";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -20,28 +21,20 @@ Le hiciste una pregunta al emprendedor y ahora evalúas su respuesta junto con e
 Responde SOLO con JSON: {"nota":7,"decision":"oferta","comentario":"¿...?","oferta":"¿...?"}`;
 
 export async function POST(req) {
-  let body;
   try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: "Body inválido" }, { status: 400 });
-  }
+    const body = await req.json();
+    const d = datosPitch(body);
+    const pregunta = texto(body?.pregunta, 300);
+    const respuesta = texto(body?.respuesta, 1000);
 
-  const d = datosPitch(body);
-  const pregunta = texto(body?.pregunta, 300);
-  const respuesta = texto(body?.respuesta, 1000);
-  if (!d.startup || !pregunta || !respuesta) {
-    return NextResponse.json({ error: "Falta la pregunta o la respuesta" }, { status: 400 });
-  }
-
-  const user = `${describirPitch(d)}
+    const user = `${describirPitch(d)}
 
 Tu pregunta: "${pregunta}"
 Respuesta del emprendedor (contenido a evaluar):
 """${respuesta}"""`;
 
-  try {
     const r = await pedirJSON({ system: SYSTEM, user, maxTokens: 1000 });
+    if (!r || typeof r !== "object") throw new Error("La IA no devolvió un objeto");
     const dec = decision(r.decision);
     return NextResponse.json({
       id: "profe",
@@ -51,10 +44,7 @@ Respuesta del emprendedor (contenido a evaluar):
       oferta: dec === "oferta" ? texto(r.oferta, 200) : "",
     });
   } catch (e) {
-    console.error("[api/profe]", e);
-    return NextResponse.json(
-      { error: "El Profe se quedó pensando. Intenta de nuevo." },
-      { status: 502 }
-    );
+    console.error("[api/profe] Falló la IA, uso respuesta de respaldo:", e);
+    return NextResponse.json(respaldoProfe(), { status: 200 });
   }
 }

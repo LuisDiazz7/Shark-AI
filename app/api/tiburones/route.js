@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { pedirJSON } from "@/lib/ia";
 import { JURADOS } from "@/lib/jurados";
 import { datosPitch, describirPitch, texto, nota, decision } from "@/lib/validar";
+import { respaldoTiburones } from "@/lib/respaldo";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -22,24 +23,15 @@ Responde SOLO con JSON con esta forma exacta:
 {"jurados":[{"id":"lucho","nota":7,"decision":"oferta","comentario":"...","oferta":"..."},{"id":"cote",...},{"id":"augusto",...},{"id":"profe",...}],"pregunta":"¿...?"}`;
 
 export async function POST(req) {
-  let body;
+  let startup = "";
   try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: "Body inválido" }, { status: 400 });
-  }
+    const body = await req.json();
+    const d = datosPitch(body);
+    startup = d.startup;
 
-  const d = datosPitch(body);
-  if (!d.nombre || !d.startup || d.pitch.length < 10) {
-    return NextResponse.json(
-      { error: "Faltan datos: nombre, startup y un pitch de al menos 10 caracteres" },
-      { status: 400 }
-    );
-  }
-
-  try {
     const r = await pedirJSON({ system: SYSTEM, user: describirPitch(d) });
-    const lista = Array.isArray(r.jurados) ? r.jurados : [];
+    const lista = Array.isArray(r?.jurados) ? r.jurados : [];
+    if (lista.length === 0) throw new Error("La IA no devolvió jurados");
 
     // Normaliza: siempre los 4 jurados, en orden y con tipos correctos.
     const jurados = JURADOS.map((j) => {
@@ -59,10 +51,7 @@ export async function POST(req) {
 
     return NextResponse.json({ jurados, pregunta });
   } catch (e) {
-    console.error("[api/tiburones]", e);
-    return NextResponse.json(
-      { error: "Los tiburones no pudieron responder. Intenta de nuevo." },
-      { status: 502 }
-    );
+    console.error("[api/tiburones] Falló la IA, uso respuesta de respaldo:", e);
+    return NextResponse.json(respaldoTiburones(startup), { status: 200 });
   }
 }
